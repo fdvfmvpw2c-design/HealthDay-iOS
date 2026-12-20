@@ -12,11 +12,11 @@ struct MetricSummary: Codable {
 }
 
 enum Summarizer {
-    static func rows(_ snapshot: Snapshot, from: Date, to: Date) -> [Measurement] {
+    static func rows(_ snapshot: Snapshot, from: Date, to: Date) -> [HealthMeasurement] {
         // Include intersecting intervals; totals below reject intervals crossing report bounds.
         snapshot.measurements.filter { $0.start < to && $0.end >= from }
     }
-    static func summarize(_ metric: Metric, rows: [Measurement], from: Date, to: Date) -> MetricSummary {
+    static func summarize(_ metric: Metric, rows: [HealthMeasurement], from: Date, to: Date) -> MetricSummary {
         let matching = rows.filter { $0.metricID == metric.id }
         let candidates = matching.filter { metric.primaryFields.contains($0.field) && ($0.kind == "sample" || (metric.id == "sleepQuality" && $0.kind == "healthRecord")) && $0.number != nil }
         let sources = Set(matching.map(\.source))

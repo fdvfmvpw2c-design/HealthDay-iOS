@@ -62,7 +62,7 @@ enum HuaweiTime {
     static func ms(_ date: Date) -> String { String(Int64((date.timeIntervalSince1970 * 1000).rounded(.down))) }
 }
 
-struct Measurement: Codable, Identifiable, Equatable {
+struct HealthMeasurement: Codable, Identifiable, Equatable {
     var id: String
     var dataType: String
     var field: String
@@ -101,7 +101,7 @@ struct SyncIssue: Codable, Identifiable {
 
 struct Snapshot: Codable {
     var schemaVersion = 1
-    var measurements: [Measurement] = []
+    var measurements: [HealthMeasurement] = []
     var documents: [RawDocument] = []
     var issues: [SyncIssue] = []
     var attemptAt: Date?

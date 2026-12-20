@@ -16,7 +16,7 @@ import SwiftUI
     private var exportFolder: URL { ProtectedFiles.directory.appendingPathComponent("Reports", isDirectory: true) }
     var theme: ColorScheme? { config.theme == "dark" ? .dark : config.theme == "light" ? .light : nil }
     var from: Date { Date().addingTimeInterval(-Double(selectedDays) * 86400) }
-    var visibleRows: [Measurement] { Summarizer.rows(snapshot, from: from, to: Date()) }
+    var visibleRows: [HealthMeasurement] { Summarizer.rows(snapshot, from: from, to: Date()) }
 
     func load() async {
         guard !loaded else { return }; loaded = true

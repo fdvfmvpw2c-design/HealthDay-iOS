@@ -123,10 +123,10 @@ struct MetricDetailView: View {
     let metric: Metric
     @State private var field = ""
     @State private var selectedDate: Date?
-    private var rows: [Measurement] { store.visibleRows.filter { $0.metricID == metric.id } }
+    private var rows: [HealthMeasurement] { store.visibleRows.filter { $0.metricID == metric.id } }
     // Chart series are keyed by both source and field; units are never mixed in one line.
     private var seriesKeys: [String] { Set(rows.filter { $0.number != nil }.map { $0.source + "|" + $0.dataType + "|" + $0.field }).sorted() }
-    private var chartRows: [Measurement] { rows.filter { $0.number != nil && $0.source + "|" + $0.dataType + "|" + $0.field == field }.sorted { $0.start < $1.start } }
+    private var chartRows: [HealthMeasurement] { rows.filter { $0.number != nil && $0.source + "|" + $0.dataType + "|" + $0.field == field }.sorted { $0.start < $1.start } }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -176,7 +176,7 @@ struct MetricDetailView: View {
 }
 
 struct MeasurementRow: View {
-    let row: Measurement
+    let row: HealthMeasurement
     @State private var expanded = false
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
@@ -312,13 +312,13 @@ private extension View {
 }
 
 private struct SleepPhaseView: View {
-    let rows: [Measurement]
+    let rows: [HealthMeasurement]
     @State private var source = ""
     @State private var selectedDate: Date?
-    private var phases: [Measurement] { rows.filter { $0.dataType == "com.huawei.continuous.sleep.fragment" && $0.field == "sleep_state" && $0.number != nil } }
+    private var phases: [HealthMeasurement] { rows.filter { $0.dataType == "com.huawei.continuous.sleep.fragment" && $0.field == "sleep_state" && $0.number != nil } }
     private var sources: [String] { Set(phases.map(\.source)).sorted() }
-    private var selected: [Measurement] { phases.filter { $0.source == source } }
-    private func title(_ row: Measurement) -> String {
+    private var selected: [HealthMeasurement] { phases.filter { $0.source == source } }
+    private func title(_ row: HealthMeasurement) -> String {
         switch row.number {
         case 1: return "Лёгкий"
         case 2: return "REM"

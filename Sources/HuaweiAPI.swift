@@ -131,7 +131,7 @@ actor HuaweiAPI {
             for point in points {
                 let normalized = Normalizer.samples(point, source: id, sourceName: name, document: doc,
                     fallbackType: collector["collectorDataType"]["name"].text ?? "",
-                    kind: collector["collectorType"].text == "derived" ? "aggregate" : "sample")
+                    kind: (collector["collectorDataType"]["name"].text ?? "").contains("statistics") ? "aggregate" : "sample")
                 if normalized.isEmpty { invalid += 1 }
                 snapshot.measurements += normalized
             }

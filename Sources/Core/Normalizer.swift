@@ -3,7 +3,7 @@ import Foundation
 enum Normalizer {
     // Unknown types and fields remain available in the history and in raw_data.json.
     static func samples(_ point: JSONValue, source: String, sourceName: String, document: UUID,
-                        fallbackType: String = "", kind: String = "sample", unit: TimeUnit = .nanoseconds) -> [Measurement] {
+                        fallbackType: String = "", kind: String = "sample", unit: TimeUnit = .nanoseconds) -> [HealthMeasurement] {
         guard let start = HuaweiTime.date(point["startTime"], unit: unit),
               let end = HuaweiTime.date(point["endTime"], unit: unit), end >= start else { return [] }
         let type = point["dataTypeName"].text ?? fallbackType
@@ -15,13 +15,13 @@ enum Normalizer {
             let rawStart = point["startTime"].text ?? ""
             let rawEnd = point["endTime"].text ?? ""
             let stable = [source, type, rawStart, rawEnd, name].joined(separator: "|")
-            return Measurement(id: stable, dataType: type, field: name, value: value,
+            return HealthMeasurement(id: stable, dataType: type, field: name, value: value,
                 unit: MetricCatalog.unit(type: type, field: name), start: start, end: end, source: source,
                 sourceName: sourceName, kind: kind, timeZone: point["timeZone"].text,
                 rawStart: rawStart, rawEnd: rawEnd, rawDocumentID: document)
         }
     }
-    static func record(_ record: JSONValue, document: UUID, workout: Bool) -> [Measurement] {
+    static func record(_ record: JSONValue, document: UUID, workout: Bool) -> [HealthMeasurement] {
         let unit: TimeUnit = workout ? .milliseconds : .nanoseconds
         let type = workout ? "healthday.workout" : (record["dataTypeName"].text ?? "unknown.healthRecord")
         let source = record["dataCollectorId"].text ?? record["originalDataCollectorId"].text ?? record["collectorId"].text ?? (workout ? "Huawei:workouts" : "Huawei:healthRecords")
@@ -30,7 +30,7 @@ enum Normalizer {
                              fallbackType: type, kind: workout ? "workout" : "healthRecord", unit: unit)
         if let start = HuaweiTime.date(record["startTime"], unit: unit), let end = HuaweiTime.date(record["endTime"], unit: unit), end >= start {
             let recordID = record["id"].text ?? "\(record["startTime"].text ?? "")-\(record["endTime"].text ?? "")"
-            result.append(Measurement(id: "\(source)|\(type)|\(recordID)|record", dataType: type,
+            result.append(HealthMeasurement(id: "\(source)|\(type)|\(recordID)|record", dataType: type,
                 field: "record", value: record, unit: nil, start: start, end: end, source: source, sourceName: sourceName,
                 kind: workout ? "workout" : "healthRecord", timeZone: record["timeZone"].text,
                 rawStart: record["startTime"].text ?? "", rawEnd: record["endTime"].text ?? "", rawDocumentID: document))
@@ -55,9 +55,9 @@ enum Normalizer {
         }
         return result
     }
-    static func deduplicate(_ rows: [Measurement]) -> [Measurement] {
+    static func deduplicate(_ rows: [HealthMeasurement]) -> [HealthMeasurement] {
         // Later fetched values replace corrected values with the same stable identity.
-        var map: [String: Measurement] = [:]; for row in rows { map[row.id] = row }
+        var map: [String: HealthMeasurement] = [:]; for row in rows { map[row.id] = row }
         return map.values.sorted { $0.start == $1.start ? $0.id < $1.id : $0.start < $1.start }
     }
 }

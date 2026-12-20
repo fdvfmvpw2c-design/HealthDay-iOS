@@ -7,8 +7,8 @@ import XCTest
 
 final class CoreTests: XCTestCase {
     private let start = Date(timeIntervalSince1970: 1_700_000_000)
-    private func row(source: String = "watch", startOffset: Double = 0, endOffset: Double = 10, value: Double = 20) -> Measurement {
-        Measurement(id: UUID().uuidString, dataType: "com.huawei.continuous.steps.delta", field: "steps_delta", value: .number(Decimal(value)), unit: "шаг",
+    private func row(source: String = "watch", startOffset: Double = 0, endOffset: Double = 10, value: Double = 20) -> HealthMeasurement {
+        HealthMeasurement(id: UUID().uuidString, dataType: "com.huawei.continuous.steps.delta", field: "steps_delta", value: .number(Decimal(value)), unit: "шаг",
             start: start.addingTimeInterval(startOffset), end: start.addingTimeInterval(endOffset), source: source, sourceName: "Test",
             kind: "sample", rawStart: "1700000000000000000", rawEnd: "1700000010000000000", rawDocumentID: UUID())
     }

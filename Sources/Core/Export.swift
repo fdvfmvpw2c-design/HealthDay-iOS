@@ -7,7 +7,7 @@ enum CSV {
         let safe = ["=", "+", "-", "@", "\t", "\r"].contains(where: { text.hasPrefix($0) || trimmed.hasPrefix($0) }) ? "'" + text : text
         return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
-    static func measurements(_ rows: [Measurement]) -> String {
+    static func measurements(_ rows: [HealthMeasurement]) -> String {
         let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let header = ["id", "type", "field", "value_json", "unit", "start_utc", "end_utc", "source_id", "source_name", "kind", "source_timezone", "raw_start", "raw_end", "raw_document_id"]
         return ([header] + rows.map { m in
