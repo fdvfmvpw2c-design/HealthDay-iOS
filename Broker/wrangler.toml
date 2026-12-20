@@ -1,0 +1,27 @@
+name = "healthday-oauth"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[observability]
+enabled = false
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Replace with the URL assigned to YOUR Worker. Never use a stranger's token broker.
+BASE_URL = "https://healthday-oauth.YOUR-SUBDOMAIN.workers.dev"
+HUAWEI_CLIENT_ID = ""
+# Only scopes approved by Huawei; add more read scopes only after approval.
+HUAWEI_SCOPES = "https://www.huawei.com/healthkit/step.read https://www.huawei.com/healthkit/distance.read https://www.huawei.com/healthkit/calories.read"
+HEALTH_RECORD_TYPES = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "healthday-oauth"
+database_id = "REPLACE-WITH-YOUR-D1-ID"
+
+# Set using `wrangler secret put`, never commit values:
+# HUAWEI_CLIENT_SECRET
+# PAIRING_KEY (32 random bytes, base64url, copied to iPhone's Keychain via settings)
